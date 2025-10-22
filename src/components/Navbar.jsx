@@ -1,0 +1,204 @@
+import React, { useState } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+
+const Navbar = () => {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const [searchQuery, setSearchQuery] = useState('');
+    const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+    const navigationItems = [
+        { name: 'ទំព័រដើម', emoji: '🏠', path: '/', active: location.pathname === '/' },
+        { name: 'Street Wear', emoji: '👕', path: '/street-wear' },
+        { name: 'Traditional', emoji: '🥻', path: '/traditional' },
+        { name: 'Services', path: '/Services' },
+        { name: 'Contact', path: '/Contact' }
+    ];
+
+    const categories = [
+        'Sampot Tech', 'Smart Hol', 'Digital Phamuong', 
+        'NFT Wear', 'AR Try-On', 'Eco Fabric'
+    ];
+
+    const handleSearch = (e) => {
+        if (e) e.preventDefault();
+        if (searchQuery.trim()) {
+            navigate(`/search?q=${encodeURIComponent(searchQuery)}`);
+            setIsSearchOpen(false);
+            setSearchQuery('');
+        }
+    };
+
+    const handleKeyPress = (e) => {
+        if (e.key === 'Enter') {
+            handleSearch();
+        }
+    };
+
+    return (
+        <nav className="bg-gray-900 relative overflow-hidden border-b border-white/10">
+            {/* Animated Background */}
+            <div className="absolute inset-0 bg-gradient-to-r from-purple-900/20 via-transparent to-cyan-900/20 animate-pulse"></div>
+            
+            {/* Grid Pattern */}
+            <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_50%,black,transparent)]"></div>
+
+            <div className="relative z-10">
+                {/* Top Bar */}
+                <div className="border-b border-white/10">
+                    <div className="container mx-auto px-4 py-3">
+                        <div className="flex items-center justify-between text-sm">
+                            <div className="flex items-center space-x-6">
+                                <span className="flex items-center space-x-2 text-cyan-400">
+                                    <div className="w-2 h-2 bg-cyan-400 rounded-full animate-ping"></div>
+                                    <span className="text-white/80">🚚 ដឹកជញ្ជូនឥតគិតថ្លៃ</span>
+                                </span>
+                                <span className="text-white/60 hidden md:inline">|</span>
+                                <span className="text-white/80 hidden md:flex items-center space-x-2">
+                                    <span>⚡</span>
+                                    <span>ត្រៀមដឹក ២៤ម៉ោង</span>
+                                </span>
+                            </div>
+                            <div className="flex items-center space-x-4">
+                                <button className="text-white/60 hover:text-cyan-400 transition-all duration-300 text-xs uppercase tracking-widest">
+                                    ចូលគណនី
+                                </button>
+                                <span className="text-white/30">|</span>
+                                <div className="flex items-center space-x-2 bg-white/5 px-3 py-1 rounded-full">
+                                    <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                                    <span className="text-white/80 text-xs">Online</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Main Navigation */}
+                <div className="container mx-auto px-4 py-6">
+                    <div className="flex items-center justify-between">
+                        {/* Logo */}
+                        <Link to="/" className="flex items-center space-x-4 group cursor-pointer">
+                            <div className="relative">
+                                <div className="w-12 h-12 bg-gradient-to-br from-cyan-500 to-purple-600 rounded-2xl flex items-center justify-center transform group-hover:rotate-180 transition-transform duration-500">
+                                    <span className="text-white font-bold text-lg">ខ</span>
+                                </div>
+                                <div className="absolute -inset-1 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-2xl blur opacity-30 group-hover:opacity-70 transition duration-300"></div>
+                            </div>
+                            <div>
+                                <h1 className="text-2xl font-black bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
+                                    KHMER<span className="text-white">.TECH</span>
+                                </h1>
+                                <p className="text-white/40 text-xs font-mono">next_gen_fashion</p>
+                            </div>
+                        </Link>
+
+                        {/* Center Navigation */}
+                        <div className="hidden lg:flex items-center space-x-1 bg-white/5 backdrop-blur-xl rounded-2xl p-1 border border-white/10">
+                            {navigationItems.map((item) => (
+                                <Link
+                                    key={item.name}
+                                    to={item.path}
+                                    className={`flex items-center space-x-2 px-4 py-3 rounded-xl transition-all duration-300 ${
+                                        item.active 
+                                        ? 'bg-gradient-to-r from-cyan-500/20 to-purple-500/20 text-cyan-400 border border-cyan-500/30' 
+                                        : 'text-white/70 hover:text-white hover:bg-white/5'
+                                    }`}
+                                >
+                                    <span>{item.emoji}</span>
+                                    <span className="font-medium text-sm">{item.name}</span>
+                                    {item.badge && (
+                                        <span className={`text-xs px-2 py-1 rounded-full ${
+                                            item.badge === 'NEW' 
+                                            ? 'bg-cyan-500 text-white' 
+                                            : 'bg-red-500 text-white'
+                                        }`}>
+                                            {item.badge}
+                                        </span>
+                                    )}
+                                </Link>
+                            ))}
+                        </div>
+
+                        {/* Right Actions */}
+                        <div className="flex items-center space-x-3">
+                            {/* Search Button */}
+                            <button 
+                                onClick={() => setIsSearchOpen(!isSearchOpen)}
+                                className="p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-500/30 transition-all duration-300 group relative"
+                            >
+                                <span className="text-xl">🔍</span>
+                                <div className="absolute -inset-1 bg-cyan-500 rounded-2xl blur opacity-0 group-hover:opacity-20 transition duration-300"></div>
+                            </button>
+
+                            {/* Wishlist */}
+                            <button className="p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-pink-500/30 transition-all duration-300 group relative">
+                                <span className="text-xl">❤️</span>
+                                <span className="absolute -top-2 -right-2 bg-pink-500 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold border-2 border-gray-900">
+                                    3
+                                </span>
+                            </button>
+
+                            {/* Cart */}
+                            <button className="p-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700 transition-all duration-300 group relative transform hover:scale-105">
+                                <span className="text-xl">🛒</span>
+                                <span className="absolute -top-2 -right-2 bg-white text-gray-900 text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold border-2 border-gray-900">
+                                    2
+                                </span>
+                                <div className="absolute -inset-1 bg-cyan-500 rounded-2xl blur opacity-30 group-hover:opacity-50 transition duration-300"></div>
+                            </button>
+
+                            {/* Mobile Menu */}
+                            <button className="lg:hidden p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all duration-300">
+                                <span className="text-xl">☰</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Search Bar - Toggleable */}
+                    {isSearchOpen && (
+                        <div className="mt-4 animate-fade-in">
+                            <div className="relative group max-w-2xl mx-auto">
+                                <input
+                                    type="text"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    onKeyPress={handleKeyPress}
+                                    placeholder="⌨️ ស្វែងរក AI fashion, tech wear, digital traditional..."
+                                    className="w-full px-6 py-4 pl-12 pr-6 bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all duration-300 group-hover:bg-white/15"
+                                />
+                                <span className="absolute left-4 top-1/2 transform -translate-y-1/2 text-xl">🚀</span>
+                                <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex space-x-2">
+                                    <button 
+                                        onClick={handleSearch}
+                                        className="px-4 py-2 bg-gradient-to-r from-cyan-500 to-purple-600 text-white rounded-xl hover:from-cyan-600 hover:to-purple-700 transition-all duration-300 transform hover:scale-105 text-sm font-medium"
+                                    >
+                                        AI Search
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Category Bar */}
+                    <div className="hidden md:flex items-center justify-center space-x-8 pt-6 mt-4 border-t border-white/10">
+                        {categories.map((category) => (
+                            <Link
+                                key={category}
+                                to={`/category/${category.toLowerCase().replace(' ', '-')}`}
+                                className="text-white/60 hover:text-cyan-400 text-xs font-medium uppercase tracking-widest transition-all duration-300 hover:scale-105"
+                            >
+                                {category}
+                            </Link>
+                        ))}
+                    </div>
+                </div>
+            </div>
+
+            {/* Ambient Light */}
+            <div className="absolute top-0 left-0 w-72 h-72 bg-purple-600 rounded-full mix-blend-screen filter blur-3xl opacity-10 animate-pulse"></div>
+            <div className="absolute bottom-0 right-0 w-72 h-72 bg-cyan-600 rounded-full mix-blend-screen filter blur-3xl opacity-10 animate-pulse delay-1000"></div>
+        </nav>
+    );
+};
+
+export default Navbar;
