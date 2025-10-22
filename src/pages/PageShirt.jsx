@@ -28,7 +28,13 @@ const PageShirt = () => {
             inStock: true,
             delivery: "2-3 days",
             material: "Smart Cotton + LED Tech",
-            sku: "CHP-011"
+            sku: "CHP-011",
+            techSpecs: {
+                battery: "12 hours LED runtime",
+                connectivity: "Bluetooth 5.0",
+                charging: "Wireless & USB-C",
+                washable: "Machine wash safe"
+            }
         },
         '12': {
             id: 12,
@@ -53,7 +59,13 @@ const PageShirt = () => {
             inStock: true,
             delivery: "3-4 days",
             material: "Tech Fabric + LED Systems",
-            sku: "NJL-012"
+            sku: "NJL-012",
+            techSpecs: {
+                battery: "8 hours LED runtime",
+                connectivity: "Bluetooth & App Control",
+                lighting: "16.8 million colors",
+                waterResistance: "IPX4"
+            }
         },
         '15': {
             id: 15,
@@ -79,7 +91,13 @@ const PageShirt = () => {
             inStock: true,
             delivery: "2-3 days",
             material: "AR-Enhanced Fabric",
-            sku: "ARG-015"
+            sku: "ARG-015",
+            techSpecs: {
+                arCompatibility: "iOS & Android",
+                appFeatures: "Custom AR filters",
+                sensors: "Motion detection",
+                updates: "OTA firmware updates"
+            }
         },
         '16': {
             id: 16,
@@ -105,7 +123,13 @@ const PageShirt = () => {
             inStock: true,
             delivery: "1-2 days",
             material: "Solar Tech Fabric + Organic Cotton",
-            sku: "SCT-016"
+            sku: "SCT-016",
+            techSpecs: {
+                solarOutput: "5V/1A max",
+                charging: "USB-C output",
+                battery: "2000mAh integrated",
+                efficiency: "22% solar conversion"
+            }
         },
         '21': {
             id: 21,
@@ -130,7 +154,13 @@ const PageShirt = () => {
             inStock: true,
             delivery: "3-5 days",
             material: "Premium Cotton + Digital Tech",
-            sku: "NFTH-021"
+            sku: "NFTH-021",
+            techSpecs: {
+                blockchain: "Ethereum ERC-721",
+                nftIncluded: "Yes - unique digital twin",
+                verification: "QR code authentication",
+                rarity: "Limited to 1000 pieces"
+            }
         },
         '24': {
             id: 24,
@@ -155,7 +185,13 @@ const PageShirt = () => {
             inStock: true,
             delivery: "4-6 days",
             material: "Genuine Leather + Tech Components",
-            sku: "QLJ-024"
+            sku: "QLJ-024",
+            techSpecs: {
+                smartPockets: "Wireless charging",
+                connectivity: "NFC pairing",
+                material: "Full-grain leather",
+                techIntegration: "Hidden LED accents"
+            }
         }
     };
 
@@ -165,6 +201,10 @@ const PageShirt = () => {
     const [priceRange, setPriceRange] = useState('ALL');
     const [sortBy, setSortBy] = useState('name');
     const [filteredShirts, setFilteredShirts] = useState([]);
+    const [selectedShirt, setSelectedShirt] = useState(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedColor, setSelectedColor] = useState(null);
+    const [selectedSizeModal, setSelectedSizeModal] = useState(null);
 
     // Get all sizes and unique values (only Street Tech category)
     const sizes = ['ALL', ...new Set([].concat(...Object.values(shirtsData).map(shirt => shirt.sizes)))];
@@ -241,35 +281,60 @@ const PageShirt = () => {
         setSortBy('name');
     };
 
+    const openQuickView = (shirt) => {
+        setSelectedShirt(shirt);
+        setSelectedColor(shirt.colors[0]);
+        setSelectedSizeModal(shirt.sizes[0]);
+        setIsModalOpen(true);
+        document.body.style.overflow = 'hidden';
+    };
+
+    const closeModal = () => {
+        setIsModalOpen(false);
+        setSelectedShirt(null);
+        setSelectedColor(null);
+        setSelectedSizeModal(null);
+        document.body.style.overflow = 'unset';
+    };
+
+    const addToCart = () => {
+        if (selectedShirt && selectedColor && selectedSizeModal) {
+            alert(`Added ${selectedShirt.title} (${selectedColor.name}, ${selectedSizeModal}) to cart!`);
+            closeModal();
+        }
+    };
+
     return (
-        <div className="min-h-screen bg-gray-900 pt-20">
+        <div className="min-h-screen bg-gray-900 pt-16 md:pt-20">
             {/* Background Elements */}
             <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-purple-900/30 to-cyan-900/20"></div>
             <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_50%,black,transparent)]"></div>
             
             {/* Ambient Lights */}
-            <div className="absolute top-0 left-0 w-72 h-72 bg-purple-600 rounded-full mix-blend-screen filter blur-3xl opacity-10 animate-pulse"></div>
-            <div className="absolute bottom-0 right-0 w-72 h-72 bg-cyan-600 rounded-full mix-blend-screen filter blur-3xl opacity-10 animate-pulse delay-1000"></div>
+            <div className="absolute top-0 left-0 w-48 h-48 md:w-72 md:h-72 bg-purple-600 rounded-full mix-blend-screen filter blur-3xl opacity-10 animate-pulse"></div>
+            <div className="absolute bottom-0 right-0 w-48 h-48 md:w-72 md:h-72 bg-cyan-600 rounded-full mix-blend-screen filter blur-3xl opacity-10 animate-pulse delay-1000"></div>
 
-            <div className="relative z-10 container mx-auto px-4 py-8">
+            <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
                 {/* Header */}
-                <div className="text-center mb-12">
-                    <div className="inline-flex items-center space-x-2 bg-white/5 backdrop-blur-xl rounded-2xl px-4 py-3 border border-white/10 mb-6">
+                <div className="text-center mb-8 md:mb-12">
+                    <div className="inline-flex items-center space-x-2 bg-white/5 backdrop-blur-xl rounded-2xl px-4 py-3 border border-white/10 mb-4 md:mb-6">
                         <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></div>
                         <span className="text-sm font-medium text-white">🏙️ URBAN STREET TECH COLLECTION</span>
                     </div>
-                    <h1 className="text-5xl md:text-6xl font-black text-white mb-6">
+                    <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-white mb-4 md:mb-6">
                         STREET WEAR
-                        <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent block">TECH EDITION</span>
+                        <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent block mt-2">
+                            TECH EDITION
+                        </span>
                     </h1>
-                    <p className="text-xl text-gray-400 max-w-2xl mx-auto font-light">
+                    <p className="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto font-light px-4">
                         Discover cutting-edge streetwear with integrated technology, LED systems, and urban-inspired designs
                     </p>
                 </div>
 
                 {/* Search and Filter Section */}
-                <div className="bg-gray-800/30 backdrop-blur-sm rounded-3xl border border-white/10 p-6 mb-8">
-                    <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+                <div className="bg-gray-800/30 backdrop-blur-sm rounded-3xl border border-white/10 p-4 md:p-6 mb-6 md:mb-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-4 gap-3 md:gap-4">
                         {/* Search Input */}
                         <div className="lg:col-span-2">
                             <div className="relative">
@@ -278,7 +343,7 @@ const PageShirt = () => {
                                     placeholder="Search streetwear, features, tech..."
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
-                                    className="w-full bg-gray-900/50 border border-white/10 rounded-2xl px-6 py-4 text-white placeholder-gray-400 focus:border-cyan-500/50 focus:outline-none transition-all duration-300"
+                                    className="w-full bg-gray-900/50 border border-white/10 rounded-2xl px-4 md:px-6 py-3 md:py-4 text-white placeholder-gray-400 focus:border-cyan-500/50 focus:outline-none transition-all duration-300 text-sm md:text-base"
                                 />
                                 <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400">
                                     🔍
@@ -291,7 +356,7 @@ const PageShirt = () => {
                             <select
                                 value={selectedSize}
                                 onChange={(e) => setSelectedSize(e.target.value)}
-                                className="w-full bg-gray-900/50 border border-white/10 rounded-2xl px-4 py-4 text-white focus:border-cyan-500/50 focus:outline-none transition-all duration-300"
+                                className="w-full bg-gray-900/50 border border-white/10 rounded-2xl px-3 md:px-4 py-3 md:py-4 text-white focus:border-cyan-500/50 focus:outline-none transition-all duration-300 text-sm md:text-base"
                             >
                                 {sizes.map(size => (
                                     <option key={size} value={size}>
@@ -306,7 +371,7 @@ const PageShirt = () => {
                             <select
                                 value={sortBy}
                                 onChange={(e) => setSortBy(e.target.value)}
-                                className="w-full bg-gray-900/50 border border-white/10 rounded-2xl px-4 py-4 text-white focus:border-cyan-500/50 focus:outline-none transition-all duration-300"
+                                className="w-full bg-gray-900/50 border border-white/10 rounded-2xl px-3 md:px-4 py-3 md:py-4 text-white focus:border-cyan-500/50 focus:outline-none transition-all duration-300 text-sm md:text-base"
                             >
                                 <option value="name">Sort by Name</option>
                                 <option value="price-low">Price: Low to High</option>
@@ -318,14 +383,14 @@ const PageShirt = () => {
 
                     {/* Price Range and Clear Filters */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
-                        <div className="flex items-center space-x-4">
-                            <span className="text-white font-medium">Price Range:</span>
-                            <div className="flex space-x-2">
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-4">
+                            <span className="text-white font-medium text-sm md:text-base">Price Range:</span>
+                            <div className="flex flex-wrap gap-2">
                                 {priceRanges.map(range => (
                                     <button
                                         key={range.value}
                                         onClick={() => setPriceRange(range.value)}
-                                        className={`px-4 py-2 rounded-xl border transition-all duration-300 ${
+                                        className={`px-3 py-2 rounded-xl border transition-all duration-300 text-xs md:text-sm ${
                                             priceRange === range.value
                                             ? 'border-cyan-500 bg-cyan-500/20 text-cyan-400'
                                             : 'border-white/10 bg-white/5 text-white hover:border-cyan-500/50'
@@ -340,7 +405,7 @@ const PageShirt = () => {
                         <div className="flex justify-end">
                             <button
                                 onClick={clearFilters}
-                                className="px-6 py-2 border border-white/10 text-white rounded-2xl hover:border-red-500/50 hover:bg-red-500/10 transition-all duration-300"
+                                className="px-4 md:px-6 py-2 border border-white/10 text-white rounded-2xl hover:border-red-500/50 hover:bg-red-500/10 transition-all duration-300 text-sm md:text-base"
                             >
                                 Clear Filters
                             </button>
@@ -349,16 +414,16 @@ const PageShirt = () => {
 
                     {/* Results Count */}
                     <div className="mt-4 text-center">
-                        <span className="text-cyan-400 font-medium">
+                        <span className="text-cyan-400 font-medium text-sm md:text-base">
                             Showing {filteredShirts.length} of {Object.keys(shirtsData).length} streetwear products
                         </span>
                     </div>
                 </div>
 
                 {/* Products Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6 mb-12">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-8 md:mb-12">
                     {filteredShirts.map(shirt => (
-                        <div key={shirt.id} className="group relative bg-gray-900 rounded-3xl p-4 border border-white/10 hover:border-cyan-500/30 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden">
+                        <div key={shirt.id} className="group relative bg-gray-900 rounded-3xl p-3 md:p-4 border border-white/10 hover:border-cyan-500/30 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden">
                             
                             {/* Background Glow */}
                             <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
@@ -370,8 +435,8 @@ const PageShirt = () => {
 
                             <div className="relative z-10">
                                 {/* Image Section */}
-                                <div className="relative mb-4">
-                                    <div className="w-full h-48 bg-gray-800 rounded-2xl overflow-hidden relative group/image">
+                                <div className="relative mb-3 md:mb-4">
+                                    <div className="w-full h-40 md:h-48 bg-gray-800 rounded-2xl overflow-hidden relative group/image">
                                         <img 
                                             src={shirt.images[0]} 
                                             alt={shirt.title}
@@ -381,33 +446,36 @@ const PageShirt = () => {
                                         <div className="absolute inset-0 bg-gradient-to-t from-gray-900/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                                         
                                         {/* Badge */}
-                                        <div className="absolute top-3 left-3">
+                                        <div className="absolute top-2 md:top-3 left-2 md:left-3">
                                             <div className={`${getBadgeColor(shirt.badgeColor)} text-xs px-2 py-1 rounded-full font-bold shadow-lg`}>
                                                 {shirt.badge}
                                             </div>
                                         </div>
 
-                                        {/* Favorite Button */}
-                                        <button className="absolute top-3 right-3 bg-white/10 backdrop-blur-sm rounded-full p-2 border border-white/20 hover:border-pink-500/50 hover:bg-pink-500/20 transition-all duration-300 opacity-0 group-hover:opacity-100">
-                                            <span className="text-sm">❤️</span>
+                                        {/* Quick View Button */}
+                                        <button 
+                                            onClick={() => openQuickView(shirt)}
+                                            className="absolute top-2 md:top-3 right-2 md:right-3 bg-white/10 backdrop-blur-sm rounded-full p-2 border border-white/20 hover:border-cyan-500/50 hover:bg-cyan-500/20 transition-all duration-300 opacity-0 group-hover:opacity-100"
+                                        >
+                                            <span className="text-sm">👁️</span>
                                         </button>
                                     </div>
                                 </div>
 
                                 {/* Content */}
-                                <div className="space-y-3">
+                                <div className="space-y-2 md:space-y-3">
                                     {/* Category */}
                                     <p className="text-xs font-medium text-cyan-400 bg-white/5 px-2 py-1 rounded-full border border-white/10 inline-block">
                                         {shirt.category}
                                     </p>
 
                                     {/* Title */}
-                                    <h3 className="text-lg font-black text-white group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-cyan-400 group-hover:to-purple-400 group-hover:bg-clip-text transition-all duration-500">
+                                    <h3 className="text-base md:text-lg font-black text-white group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-cyan-400 group-hover:to-purple-400 group-hover:bg-clip-text transition-all duration-500">
                                         {shirt.title}
                                     </h3>
 
                                     {/* Description */}
-                                    <p className="text-gray-400 text-sm line-clamp-2">
+                                    <p className="text-gray-400 text-xs md:text-sm line-clamp-2">
                                         {shirt.description}
                                     </p>
 
@@ -425,27 +493,10 @@ const PageShirt = () => {
                                         )}
                                     </div>
 
-                                    {/* Sizes */}
-                                    <div className="flex items-center space-x-2">
-                                        <span className="text-xs text-gray-400">Sizes:</span>
-                                        <div className="flex space-x-1">
-                                            {shirt.sizes.slice(0, 3).map(size => (
-                                                <span key={size} className="text-xs bg-white/5 text-white px-2 py-1 rounded border border-white/10">
-                                                    {size}
-                                                </span>
-                                            ))}
-                                            {shirt.sizes.length > 3 && (
-                                                <span className="text-xs bg-white/5 text-gray-400 px-2 py-1 rounded border border-white/10">
-                                                    +{shirt.sizes.length - 3}
-                                                </span>
-                                            )}
-                                        </div>
-                                    </div>
-
                                     {/* Price & Rating */}
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-baseline space-x-2">
-                                            <span className="text-xl font-black text-white">{shirt.price}</span>
+                                            <span className="text-lg md:text-xl font-black text-white">{shirt.price}</span>
                                             <span className="text-gray-500 text-sm line-through">{shirt.oldPrice}</span>
                                         </div>
                                         <div className="flex items-center space-x-1 bg-white/5 backdrop-blur-sm rounded-full px-2 py-1 border border-white/10">
@@ -454,42 +505,203 @@ const PageShirt = () => {
                                         </div>
                                     </div>
 
-                                    {/* CTA Button */}
-                                    <Link 
-                                        to={`/shirt/${shirt.id}`}
-                                        className="group/btn w-full bg-gradient-to-r from-cyan-500 to-purple-600 text-white py-3 rounded-2xl font-bold hover:from-cyan-600 hover:to-purple-700 transform hover:scale-105 transition-all duration-300 relative overflow-hidden block text-center"
-                                    >
-                                        <div className="absolute -inset-1 bg-cyan-500 rounded-2xl blur opacity-30 group-hover/btn:opacity-50 transition duration-300"></div>
-                                        <span className="relative flex items-center justify-center space-x-2 text-sm">
-                                            <span>View Street Style</span>
-                                            <span className="transform group-hover/btn:translate-x-1 transition-transform">→</span>
-                                        </span>
-                                    </Link>
+                                    {/* CTA Buttons */}
+                                    <div className="flex space-x-2">
+                                        <Link 
+                                            to={`/shirt/${shirt.id}`}
+                                            className="flex-1 group/btn bg-gradient-to-r from-cyan-500 to-purple-600 text-white py-2 md:py-3 rounded-2xl font-bold hover:from-cyan-600 hover:to-purple-700 transform hover:scale-105 transition-all duration-300 relative overflow-hidden block text-center"
+                                        >
+                                            <div className="absolute -inset-1 bg-cyan-500 rounded-2xl blur opacity-30 group-hover/btn:opacity-50 transition duration-300"></div>
+                                            <span className="relative flex items-center justify-center space-x-1 md:space-x-2 text-xs md:text-sm">
+                                                <span>View Details</span>
+                                                <span className="transform group-hover/btn:translate-x-1 transition-transform">→</span>
+                                            </span>
+                                        </Link>
+                                        <button 
+                                            onClick={() => openQuickView(shirt)}
+                                            className="px-3 md:px-4 border border-white/10 text-white rounded-2xl hover:border-cyan-500/50 hover:bg-cyan-500/10 transition-all duration-300 text-xs md:text-sm"
+                                        >
+                                            Quick View
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-
-                            {/* Floating Elements */}
-                            <div className="absolute -top-1 -right-1 w-2 h-2 bg-cyan-400 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 animate-ping"></div>
-                            <div className="absolute -bottom-1 -left-1 w-2 h-2 bg-purple-400 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-200 animate-ping"></div>
                         </div>
                     ))}
                 </div>
 
                 {/* No Results Message */}
                 {filteredShirts.length === 0 && (
-                    <div className="text-center py-16">
+                    <div className="text-center py-12 md:py-16">
                         <div className="text-6xl mb-4">🏙️</div>
-                        <h3 className="text-2xl font-bold text-white mb-2">No streetwear products found</h3>
-                        <p className="text-gray-400 mb-6">Try adjusting your search or filters to find urban tech styles</p>
+                        <h3 className="text-xl md:text-2xl font-bold text-white mb-2">No streetwear products found</h3>
+                        <p className="text-gray-400 mb-6 text-sm md:text-base">Try adjusting your search or filters to find urban tech styles</p>
                         <button
                             onClick={clearFilters}
-                            className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white px-8 py-3 rounded-2xl font-bold hover:from-cyan-600 hover:to-purple-700 transform hover:scale-105 transition-all duration-300"
+                            className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white px-6 md:px-8 py-3 rounded-2xl font-bold hover:from-cyan-600 hover:to-purple-700 transform hover:scale-105 transition-all duration-300 text-sm md:text-base"
                         >
                             Clear All Filters
                         </button>
                     </div>
                 )}
             </div>
+
+            {/* Quick View Modal */}
+            {isModalOpen && selectedShirt && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+                    <div 
+                        className="bg-gray-900 border border-white/20 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {/* Close Button */}
+                        <button
+                            onClick={closeModal}
+                            className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors duration-300 z-10 bg-gray-800 rounded-full p-2"
+                        >
+                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 p-6 md:p-8">
+                            {/* Image Section */}
+                            <div className="space-y-4">
+                                <div className="bg-gray-800 rounded-2xl overflow-hidden">
+                                    <img 
+                                        src={selectedShirt.images[0]} 
+                                        alt={selectedShirt.title}
+                                        className="w-full h-64 md:h-80 object-cover"
+                                    />
+                                </div>
+                                <div className="flex space-x-2 overflow-x-auto">
+                                    {selectedShirt.images.map((image, index) => (
+                                        <img 
+                                            key={index}
+                                            src={image} 
+                                            alt={`${selectedShirt.title} ${index + 1}`}
+                                            className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-xl border border-white/10 cursor-pointer hover:border-cyan-500/50 transition-all duration-300"
+                                        />
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Product Info */}
+                            <div className="space-y-4 md:space-y-6">
+                                <div>
+                                    <div className="flex items-center justify-between mb-2">
+                                        <div className={`${getBadgeColor(selectedShirt.badgeColor)} text-xs px-3 py-1 rounded-full font-bold`}>
+                                            {selectedShirt.badge}
+                                        </div>
+                                        <div className="flex items-center space-x-1 bg-white/5 backdrop-blur-sm rounded-full px-3 py-1 border border-white/10">
+                                            <span className="text-yellow-400 text-sm">⭐</span>
+                                            <span className="text-white text-sm font-medium">{selectedShirt.rating} ({selectedShirt.reviews} reviews)</span>
+                                        </div>
+                                    </div>
+                                    <h2 className="text-2xl md:text-3xl font-black text-white mb-2">{selectedShirt.title}</h2>
+                                    <p className="text-cyan-400 font-medium">{selectedShirt.category}</p>
+                                </div>
+
+                                <div>
+                                    <div className="flex items-baseline space-x-3 mb-4">
+                                        <span className="text-3xl font-black text-white">{selectedShirt.price}</span>
+                                        <span className="text-gray-500 text-lg line-through">{selectedShirt.oldPrice}</span>
+                                    </div>
+                                    <p className="text-gray-300 leading-relaxed">{selectedShirt.description}</p>
+                                </div>
+
+                                {/* Color Selection */}
+                                <div>
+                                    <h3 className="text-white font-bold mb-3">Color: {selectedColor?.name}</h3>
+                                    <div className="flex space-x-3">
+                                        {selectedShirt.colors.map(color => (
+                                            <button
+                                                key={color.name}
+                                                onClick={() => setSelectedColor(color)}
+                                                className={`w-10 h-10 rounded-full border-2 transition-all duration-300 ${
+                                                    selectedColor?.name === color.name 
+                                                    ? 'border-cyan-500 scale-110' 
+                                                    : 'border-white/20 hover:border-white/40'
+                                                }`}
+                                            >
+                                                <div className={`w-full h-full rounded-full ${color.value}`}></div>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Size Selection */}
+                                <div>
+                                    <h3 className="text-white font-bold mb-3">Size</h3>
+                                    <div className="flex flex-wrap gap-2">
+                                        {selectedShirt.sizes.map(size => (
+                                            <button
+                                                key={size}
+                                                onClick={() => setSelectedSizeModal(size)}
+                                                className={`px-4 py-2 rounded-xl border transition-all duration-300 ${
+                                                    selectedSizeModal === size
+                                                    ? 'border-cyan-500 bg-cyan-500/20 text-cyan-400'
+                                                    : 'border-white/10 bg-white/5 text-white hover:border-cyan-500/50'
+                                                }`}
+                                            >
+                                                {size}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Features */}
+                                <div>
+                                    <h3 className="text-white font-bold mb-3">Tech Features</h3>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        {selectedShirt.features.map((feature, index) => (
+                                            <div key={index} className="flex items-center space-x-2 text-sm text-cyan-400">
+                                                <span>✓</span>
+                                                <span>{feature}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Action Buttons */}
+                                <div className="flex space-x-3 pt-4">
+                                    <button
+                                        onClick={addToCart}
+                                        className="flex-1 bg-gradient-to-r from-cyan-500 to-purple-600 text-white py-3 md:py-4 rounded-2xl font-bold hover:from-cyan-600 hover:to-purple-700 transform hover:scale-105 transition-all duration-300"
+                                    >
+                                        Add to Cart - {selectedShirt.price}
+                                    </button>
+                                    <Link 
+                                        to={`/shirt/${selectedShirt.id}`}
+                                        className="px-6 border border-white/10 text-white rounded-2xl hover:border-cyan-500/50 hover:bg-cyan-500/10 transition-all duration-300 flex items-center justify-center"
+                                    >
+                                        Full Details
+                                    </Link>
+                                </div>
+
+                                {/* Additional Info */}
+                                <div className="grid grid-cols-2 gap-4 text-sm text-gray-400 pt-4 border-t border-white/10">
+                                    <div>
+                                        <span className="block font-medium">Delivery</span>
+                                        <span>{selectedShirt.delivery}</span>
+                                    </div>
+                                    <div>
+                                        <span className="block font-medium">Material</span>
+                                        <span>{selectedShirt.material}</span>
+                                    </div>
+                                    <div>
+                                        <span className="block font-medium">SKU</span>
+                                        <span>{selectedShirt.sku}</span>
+                                    </div>
+                                    <div>
+                                        <span className="block font-medium">In Stock</span>
+                                        <span className="text-green-400">✓ Available</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
